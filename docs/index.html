@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>山梨県ユース（U-15）リーグ 日程・結果</title>
+<style>
+:root{--bg:#f6f7f9;--panel:#fff;--ink:#1d2129;--muted:#6b7280;--line:#e3e6eb;--accent:#0b6e4f;--accent-ink:#fff;--sel:#e7f4ee;
+  --win:#0b6e4f;--draw:#8a6d00;--lose:#b42318;--warn:#b7791f;--red:#c0262d;--chip:#eef0f3}
+@media (prefers-color-scheme:dark){:root{--bg:#121417;--panel:#1b1e23;--ink:#e8eaed;--muted:#9aa0a6;--line:#2c3036;--accent:#3fb68b;--accent-ink:#0b1a14;
+  --sel:#1d3329;--win:#5fd3a3;--draw:#e2c044;--lose:#ff7b72;--warn:#e2a03f;--red:#ff6b6b;--chip:#262a30}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;font-size:15px;line-height:1.5}
+header{background:var(--accent);color:var(--accent-ink);padding:14px 16px 10px}
+header h1{margin:0;font-size:18px;font-weight:700}
+header .sub{font-size:12px;opacity:.85}
+.period{margin-top:6px}
+.period select{font:inherit;font-size:13px;border-radius:6px;border:0;padding:3px 6px}
+nav.leagues{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav.leagues button,.views button{flex:none;font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:5px 14px;cursor:pointer}
+nav.leagues button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.views{display:flex;gap:6px;overflow-x:auto;padding:10px 12px 0}
+.views button.on{background:var(--sel);border-color:var(--accent);color:var(--ink);font-weight:700}
+main{max-width:980px;margin:0 auto;padding:10px 12px 40px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+h2{font-size:16px;margin:4px 0 8px}
+h3{font-size:14px;margin:14px 0 6px;color:var(--muted);font-weight:600}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:center;white-space:nowrap}
+th{font-size:12px;color:var(--muted);font-weight:600}
+td.team,th.team{text-align:left;position:sticky;left:0;background:var(--panel)}
+td.rank{font-weight:700;width:2em}
+td.pts{font-weight:700}
+.hoshi td{min-width:64px;font-size:13px;border:1px solid var(--line)}
+.hoshi th{border:1px solid var(--line)}
+.hoshi td.self{background:var(--chip)}
+.mk{font-weight:700;display:block;font-size:15px}
+.w{color:var(--win)}.d{color:var(--draw)}.l{color:var(--lose)}
+.small{font-size:12px;color:var(--muted)}
+.match{display:grid;grid-template-columns:3.2em 1fr auto 1fr;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.match:last-child{border-bottom:0}
+.match .ko{font-size:12px;color:var(--muted)}
+.match .h{text-align:right}.match .a{text-align:left}
+.match .sc{font-weight:700;font-size:17px;min-width:4.2em;text-align:center;background:var(--chip);border-radius:6px;padding:1px 6px}
+.match .sc.yet{font-size:13px;font-weight:400;color:var(--muted)}
+.match .meta{grid-column:2/5;font-size:12px;color:var(--muted)}
+.match .win{font-weight:700}
+.badge{display:inline-block;font-size:11px;border-radius:4px;padding:0 5px;background:var(--chip);color:var(--muted);margin-right:4px}
+.badge.post{background:#fde68a;color:#7c4a03}
+.day{font-weight:700;margin:12px 0 0;font-size:14px}
+.venue{font-size:12px;color:var(--muted)}
+.filter{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.filter select{font:inherit;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.ycard,.rcard{display:inline-block;width:10px;height:14px;border-radius:2px;vertical-align:-2px;margin-right:2px}
+.ycard{background:#f5c518}.rcard{background:#e0242c}
+.stop{color:var(--red);font-weight:700}
+.empty{color:var(--muted);padding:10px 0}
+.hi{background:var(--sel)}
+footer{max-width:980px;margin:0 auto;padding:0 12px 30px;font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <h1>山梨県ユース（U-15）リーグ</h1>
+  <div class="sub" id="sub"></div>
+  <div class="period" id="periodBox"></div>
+</header>
+<nav class="leagues" id="leagues"></nav>
+<div class="views" id="views"></div>
+<main id="main"></main>
+<footer id="foot"></footer>
+<script>
+const DATA = {"built": "2026-12-09 10:20", "leagues": [{"id": "2026後期B", "year": 2026, "half": "後期", "code": "B", "teams": ["八ヶ岳グランデ", "FCラーゴ河口湖", "FC Azul", "エルドラード", "アロンドラFC", "Uスポーツセカンド", "ユナイテッドFC-U15", "FC ZONA"], "matches": [{"date": "2026-04-11", "ko": "09:00", "venue": "くぬぎ平", "home": "八ヶ岳グランデ", "away": "FCラーゴ河口湖", "hs": 2, "as_": 2, "ref": "FC Azul", "ar": ["エルドラード", "エルドラード"], "hq": "FC Azul", "rnd": 1}, {"date": "2026-04-11", "ko": "10:30", "venue": "くぬぎ平", "home": "FC Azul", "away": "エルドラード", "hs": 2, "as_": 0, "ref": "FCラーゴ河口湖", "ar": ["八ヶ岳グランデ", "八ヶ岳グランデ"], "hq": "FCラーゴ河口湖", "rnd": 1}, {"date": "2026-04-11", "ko": "16:15", "venue": "押原公園人工芝", "home": "アロンドラFC", "away": "Uスポーツセカンド", "hs": 3, "as_": 1, "ref": "トラベッソ", "ar": ["FUJI INFINITY U15B", "FUJI INFINITY U15B"], "hq": "トラベッソ", "rnd": 1}, {"date": "2026-04-18", "ko": "09:00", "venue": "YSKe-comシルクパーク芝", "home": "八ヶ岳グランデ", "away": "エルドラード", "hs": 0, "as_": 0, "ref": "FC FUEFUKI U-14", "ar": ["うえのはらクラブ", "うえのはらクラブ"], "hq": "FC FUEFUKI U-14", "rnd": 2}, {"date": "2026-04-19", "ko": "09:00", "venue": "くぬぎ平", "home": "FCラーゴ河口湖", "away": "Uスポーツセカンド", "hs": 10, "as_": 0, "ref": "FC Azul", "ar": ["ユナイテッドFC-U15", "ユナイテッドFC-U15"], "hq": "FC Azul", "rnd": 2}, {"date": "2026-04-19", "ko": "10:30", "venue": "くぬぎ平", "home": "FC Azul", "away": "ユナイテッドFC-U15", "hs": 5, "as_": 0, "ref": "FCラーゴ河口湖", "ar": ["Uスポーツセカンド", "Uスポーツセカンド"], "hq": "FCラーゴ河口湖", "rnd": 2}, {"date": "2026-04-29", "ko": "09:00", "venue": "くぬぎ平", "home": "アロンドラFC", "away": "ユナイテッドFC-U15", "hs": 1, "as_": 1, "ref": "八ヶ岳グランデ", "ar": ["FC Azul", "FC Azul"], "hq": "八ヶ岳グランデ", "rnd": 3}, {"date": "2026-04-29", "ko": "11:00", "venue": "くぬぎ平", "home": "八ヶ岳グランデ", "away": "FC Azul", "hs": 1, "as_": 2, "ref": "ユナイテッドFC-U15", "ar": ["アロンドラFC", "アロンドラFC"], "hq": "ユナイテッドFC-U15", "rnd": 3}, {"date": "2026-05-16", "ko": "09:00", "venue": "長坂総合スポーツ公園", "home": "八ヶ岳グランデ", "away": "ユナイテッドFC-U15", "hs": 2, "as_": 0, "ref": "エルドラード", "ar": ["FC ZONA", "エルドラード"], "hq": "FC ZONA", "rnd": 4}, {"date": "2026-05-16", "ko": "10:30", "venue": "長坂総合スポーツ公園", "home": "エルドラード", "away": "FC ZONA", "hs": 3, "as_": 1, "ref": "ユナイテッドFC-U15", "ar": ["八ヶ岳グランデ", "八ヶ岳グランデ"], "hq": "ユナイテッドFC-U15", "rnd": 4}, {"date": "2026-05-17", "ko": "12:00", "venue": "山中湖きらら", "home": "FCラーゴ河口湖", "away": "アロンドラFC", "hs": 5, "as_": 0, "ref": "Uスポーツセカンド", "ar": ["FC Azul", "FC Azul"], "hq": "Uスポーツセカンド", "rnd": 4}, {"date": "2026-05-17", "ko": "13:40", "venue": "山中湖きらら", "home": "Uスポーツセカンド", "away": "FC Azul", "hs": 1, "as_": 2, "ref": "FCラーゴ河口湖", "ar": ["アロンドラFC", "アロンドラFC"], "hq": "FCラーゴ河口湖", "rnd": 4}, {"date": "2026-05-23", "ko": "09:00", "venue": "くぬぎ平", "home": "FCラーゴ河口湖", "away": "ユナイテッドFC-U15", "hs": 1, "as_": 1, "ref": "Uスポーツセカンド", "ar": ["八ヶ岳グランデ", "八ヶ岳グランデ"], "hq": "Uスポーツセカンド", "rnd": 5}, {"date": "2026-05-23", "ko": "11:00", "venue": "くぬぎ平", "home": "Uスポーツセカンド", "away": "八ヶ岳グランデ", "hs": 0, "as_": 1, "ref": "ユナイテッドFC-U15", "ar": ["FCラーゴ河口湖", "FCラーゴ河口湖"], "hq": "ユナイテッドFC-U15", "rnd": 5}, {"date": "2026-05-23", "ko": "13:00", "venue": "くぬぎ平", "home": "エルドラード", "away": "アロンドラFC", "hs": 3, "as_": 0, "ref": "FC ZONA", "ar": ["FC Azul", "FC Azul"], "hq": "FC ZONA", "rnd": 5}, {"date": "2026-05-23", "ko": "15:00", "venue": "くぬぎ平", "home": "FC ZONA", "away": "FC Azul", "hs": 1, "as_": 8, "ref": "アロンドラFC", "ar": ["エルドラード", "エルドラード"], "hq": "アロンドラFC", "rnd": 5}, {"date": "2026-06-06", "ko": "09:00", "venue": "くぬぎ平", "home": "FC ZONA", "away": "八ヶ岳グランデ", "hs": 0, "as_": 3, "ref": "アロンドラFC", "ar": ["FC Azul", "FC Azul"], "hq": "アロンドラFC", "rnd": 6}, {"date": "2026-06-06", "ko": "11:00", "venue": "くぬぎ平", "home": "エルドラード", "away": "FCラーゴ河口湖", "hs": 0, "as_": 2, "ref": "八ヶ岳グランデ", "ar": ["FC ZONA", "FC ZONA"], "hq": "八ヶ岳グランデ", "rnd": 6}, {"date": "2026-06-06", "ko": "13:00", "venue": "くぬぎ平", "home": "FC Azul", "away": "アロンドラFC", "hs": 4, "as_": 0, "ref": "エルドラード", "ar": ["FCラーゴ河口湖", "FCラーゴ河口湖"], "hq": "エルドラード", "rnd": 6}, {"date": "2026-06-13", "ko": "09:00", "venue": "くぬぎ平", "home": "FC ZONA", "away": "Uスポーツセカンド", "hs": 0, "as_": 1, "ref": "FC Azul", "ar": ["FCラーゴ河口湖", "FCラーゴ河口湖"], "hq": "FC Azul", "rnd": 7}, {"date": "2026-06-13", "ko": "11:00", "venue": "くぬぎ平", "home": "FC Azul", "away": "FCラーゴ河口湖", "hs": 2, "as_": 3, "ref": "FC ZONA", "ar": ["Uスポーツセカンド", "Uスポーツセカンド"], "hq": "FC ZONA", "rnd": 7}, {"date": "2026-06-13", "ko": "13:30", "venue": "御勅使南公園", "home": "エルドラード", "away": "ユナイテッドFC-U15", "hs": 3, "as_": 3, "ref": "アロンドラFC", "ar": ["八ヶ岳グランデ", "八ヶ岳グランデ"], "hq": "アロンドラFC", "rnd": 7}, {"date": "2026-06-13", "ko": "15:00", "venue": "御勅使南公園", "home": "アロンドラFC", "away": "八ヶ岳グランデ", "hs": 0, "as_": 5, "ref": "エルドラード", "ar": ["ユナイテッドFC-U15", "ユナイテッドFC-U15"], "hq": "エルドラード", "rnd": 7}, {"date": "2026-06-27", "ko": "15:30", "venue": "押原公園人工芝", "home": "Uスポーツセカンド", "away": "エルドラード", "hs": null, "as_": null, "ref": "", "ar": [], "hq": "", "rnd": 3, "postponed": true}, {"date": "2026-07-04", "ko": "17:00", "venue": "", "home": "アロンドラFC", "away": "FC ZONA", "hs": 2, "as_": 3, "ref": "第三者", "ar": ["第三者", "第三者"], "hq": "第三者", "rnd": 2}, {"date": "2026-07-11", "ko": "09:00", "venue": "", "home": "FCラーゴ河口湖", "away": "FC ZONA", "hs": 1, "as_": 0, "ref": "Uスポーツセカンド", "ar": ["ユナイテッドFC-U15", "ユナイテッドFC-U15"], "hq": "Uスポーツセカンド", "rnd": 3}, {"date": "2026-07-11", "ko": "10:45", "venue": "", "home": "Uスポーツセカンド", "away": "ユナイテッドFC-U15", "hs": 8, "as_": 3, "ref": "FC ZONA", "ar": ["FCラーゴ河口湖", "FCラーゴ河口湖"], "hq": "FC ZONA", "rnd": 6}, {"date": "2026-07-12", "ko": "14:00", "venue": "", "home": "Uスポーツセカンド", "away": "エルドラード", "hs": 2, "as_": 3, "ref": "ZONA", "ar": ["ラーゴ", "ラーゴ"], "hq": "ZONA", "rnd": 3}, {"date": "2026-07-18", "ko": "08:30", "venue": "", "home": "FC ZONA", "away": "ユナイテッドFC-U15", "hs": null, "as_": null, "ref": "Uスポーツセカンド", "ar": ["エルドラード", "エルドラード"], "hq": "Uスポーツセカンド", "rnd": 1}], "cards": [{"date": "2026-02-11", "team": "FC Azul", "opp": "ユナイテッドFC-U15", "no": "10", "name": "", "kind": "警告", "reason": "反スポ"}, {"date": "2026-02-28", "team": "Uスポーツセカンド", "opp": "FC Azul", "no": "11", "name": "", "kind": "警告", "reason": "反スポ"}, {"date": "2026-02-28", "team": "FC ZONA", "opp": "エルドラード", "no": "17", "name": "", "kind": "警告", "reason": "反スポ"}, {"date": "2026-03-14", "team": "Uスポーツセカンド", "opp": "ユナイテッドFC-U15", "no": "15", "name": "", "kind": "警告", "reason": "反スポ"}, {"date": "2026-03-21", "team": "ユナイテッドFC-U15", "opp": "エルドラード", "no": "14", "name": "", "kind": "警告", "reason": "ラフ"}, {"date": "2026-03-21", "team": "FC Azul", "opp": "FCラーゴ河口湖", "no": "1", "name": "", "kind": "警告", "reason": "ラフ"}, {"date": "2026-03-21", "team": "FC ZONA", "opp": "Uスポーツセカンド", "no": "10", "name": "", "kind": "警告", "reason": "反スポ"}, {"date": "2026-04-19", "team": "ユナイテッドFC-U15", "opp": "FC Azul", "no": "14", "name": "", "kind": "退場", "reason": "決定機阻止"}, {"date": "2026-05-23", "team": "エルドラード", "opp": "アロンドラFC", "no": "11", "name": "", "kind": "警告", "reason": "遅延"}, {"date": "2026-06-13", "team": "FCラーゴ河口湖", "opp": "FC Azul", "no": "13", "name": "", "kind": "警告", "reason": "反スポ"}, {"date": "2026-06-13", "team": "FCラーゴ河口湖", "opp": "FC Azul", "no": "13", "name": "", "kind": "警告", "reason": "ラフ"}], "file": "【最終結果】後期U-15Bリーグ運営書類.xlsx", "updated": "2026-12-09 10:17", "players": [{"team": "ユナイテッドFC-U15", "no": "14", "name": "", "yellow": 1, "red": 1, "stop": ["2026-04-19"], "last": "2026-04-19"}, {"team": "FCラーゴ河口湖", "no": "13", "name": "", "yellow": 0, "red": 1, "stop": ["2026-06-13"], "last": "2026-06-13"}, {"team": "FC Azul", "no": "1", "name": "", "yellow": 1, "red": 0, "stop": [], "last": "2026-03-21"}, {"team": "FC Azul", "no": "10", "name": "", "yellow": 1, "red": 0, "stop": [], "last": "2026-02-11"}, {"team": "FC ZONA", "no": "10", "name": "", "yellow": 1, "red": 0, "stop": [], "last": "2026-03-21"}, {"team": "FC ZONA", "no": "17", "name": "", "yellow": 1, "red": 0, "stop": [], "last": "2026-02-28"}, {"team": "Uスポーツセカンド", "no": "11", "name": "", "yellow": 1, "red": 0, "stop": [], "last": "2026-02-28"}, {"team": "Uスポーツセカンド", "no": "15", "name": "", "yellow": 1, "red": 0, "stop": [], "last": "2026-03-14"}, {"team": "エルドラード", "no": "11", "name": "", "yellow": 1, "red": 0, "stop": [], "last": "2026-05-23"}]}]};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const WD = '日月火水木金土';
+const fmtDate = s => { if (!s) return '日程未定'; const d = new Date(s + 'T00:00'); return `${d.getMonth()+1}/${d.getDate()}（${WD[d.getDay()]}）`; };
+const VIEWS = [['summary','まとめ'],['table','順位表'],['hoshi','星取表'],['games','日程・結果'],['cards','警告・退場']];
+const periods = [...new Set(DATA.leagues.map(l => l.year + '年度 ' + l.half))];
+let state = { period: periods[0], league: null, view: 'summary', team: '' };
+
+function readHash(){
+  const [p, lg, v] = decodeURIComponent(location.hash.slice(1)).split('/');
+  if (p && periods.includes(p)) state.period = p;
+  if (lg) state.league = lg;
+  if (v && VIEWS.some(x => x[0] === v)) state.view = v;
+}
+function writeHash(){ history.replaceState(null, '', '#' + encodeURIComponent([state.period, state.league || '', state.view].join('/'))); }
+const inPeriod = () => DATA.leagues.filter(l => l.year + '年度 ' + l.half === state.period);
+const cur = () => inPeriod().find(l => l.id === state.league);
+const played = m => m.hs !== null && m.hs !== undefined && !m.postponed;
+
+function standings(lg){
+  const S = {}; lg.teams.forEach(t => S[t] = {team:t, p:0, w:0, d:0, l:0, gf:0, ga:0, pts:0});
+  const games = lg.matches.filter(played);
+  for (const m of games){
+    for (const [t, f, a] of [[m.home, m.hs, m.as_], [m.away, m.as_, m.hs]]){
+      const s = S[t] || (S[t] = {team:t, p:0, w:0, d:0, l:0, gf:0, ga:0, pts:0});
+      s.p++; s.gf += f; s.ga += a;
+      if (f > a){ s.w++; s.pts += 3 } else if (f === a){ s.d++; s.pts += 1 } else s.l++;
+    }
+  }
+  const rows = Object.values(S).map(s => ({...s, gd: s.gf - s.ga}));
+  // 要項：勝点 → 得失点差 → 総得点 → 当該チームの対戦成績
+  const h2h = (a, b) => { let pa = 0, pb = 0;
+    for (const m of games){ if (!((m.home === a && m.away === b) || (m.home === b && m.away === a))) continue;
+      const fa = m.home === a ? m.hs : m.as_, fb = m.home === a ? m.as_ : m.hs;
+      if (fa > fb) pa += 3; else if (fa < fb) pb += 3; else { pa++; pb++; } }
+    return pb - pa; };
+  rows.sort((a, b) => b.pts - a.pts || b.gd - a.gd || b.gf - a.gf || h2h(a.team, b.team) || lg.teams.indexOf(a.team) - lg.teams.indexOf(b.team));
+  let rank = 0; rows.forEach((r, i) => { const p = rows[i-1]; if (!p || p.pts !== r.pts || p.gd !== r.gd || p.gf !== r.gf || h2h(p.team, r.team)) rank = i + 1; r.rank = rank; });
+  return rows;
+}
+
+function renderTop(){
+  const L = DATA.leagues;
+  $('sub').textContent = `最終更新 ${DATA.built}`;
+  $('periodBox').innerHTML = periods.length > 1
+    ? `<select id="per">${periods.map(p => `<option${p === state.period ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select>` : esc(state.period);
+  if ($('per')) $('per').onchange = e => { state.period = e.target.value; state.league = null; render(); };
+  const ls = inPeriod();
+  if (!ls.some(l => l.id === state.league) && state.view !== 'summary') state.league = ls[0]?.id;
+  $('leagues').innerHTML = `<button data-l="" class="${state.view === 'summary' ? 'on' : ''}">全リーグ</button>` +
+    ls.map(l => `<button data-l="${esc(l.id)}" class="${state.view !== 'summary' && l.id === state.league ? 'on' : ''}">${esc(l.code)}リーグ</button>`).join('');
+  $('leagues').querySelectorAll('button').forEach(b => b.onclick = () => {
+    if (!b.dataset.l){ state.view = 'summary'; } else { state.league = b.dataset.l; if (state.view === 'summary') state.view = 'table'; }
+    state.team = ''; render(); });
+  $('views').innerHTML = state.view === 'summary' ? '' :
+    VIEWS.filter(v => v[0] !== 'summary').map(([k, t]) => `<button data-v="${k}" class="${k === state.view ? 'on' : ''}">${t}</button>`).join('');
+  $('views').querySelectorAll('button').forEach(b => b.onclick = () => { state.view = b.dataset.v; render(); });
+  $('foot').innerHTML = ls.map(l => `${esc(l.code)}リーグ：${esc(l.file)}（${esc(l.updated)}）`).join('<br>') +
+    '<br>順位は勝点→得失点差→総得点→当該チームの対戦成績で決めています（要項）。公式の順位は委員会の発表をご確認ください。';
+}
+
+function matchRow(m, lg, showLeague){
+  const yet = !played(m);
+  const sc = yet ? `<span class="sc yet">${m.postponed ? '延期' : esc(m.ko || 'vs')}</span>` : `<span class="sc">${m.hs} - ${m.as_}</span>`;
+  const hw = !yet && m.hs > m.as_, aw = !yet && m.as_ > m.hs;
+  const meta = [showLeague ? `<span class="badge">${esc(lg.code)}</span>` : '', m.rnd ? `<span class="badge">第${m.rnd}節</span>` : '',
+    m.postponed ? '<span class="badge post">延期</span>' : '', showLeague === 'venue' ? esc(m.venue) : '',
+    m.ref ? `主審 ${esc(m.ref)}${m.ar.length ? '／副審 ' + [...new Set(m.ar)].map(esc).join('・') : ''}` : ''].filter(Boolean).join(' ');
+  return `<div class="match"><span class="ko">${yet ? '' : esc(m.ko)}</span><span class="h${hw ? ' win' : ''}">${esc(m.home)}</span>${sc}<span class="a${aw ? ' win' : ''}">${esc(m.away)}</span><div class="meta">${meta}</div></div>`;
+}
+
+function viewSummary(){
+  const ls = inPeriod();
+  const all = ls.flatMap(lg => lg.matches.map(m => ({m, lg})));
+  const today = new Date().toISOString().slice(0, 10);
+  const next = all.filter(x => x.m.date && x.m.date >= today && !played(x.m)).sort((a, b) => (a.m.date + a.m.ko).localeCompare(b.m.date + b.m.ko));
+  const nd = next.length ? next[0].m.date : null;
+  const last = all.filter(x => played(x.m)).sort((a, b) => (b.m.date + b.m.ko).localeCompare(a.m.date + a.m.ko));
+  const ld = last.length ? last[0].m.date : null;
+  const block = (title, list) => `<div class="card"><h2>${title}</h2>${list.length ? group(list, true) : '<div class="empty">ありません</div>'}</div>`;
+  const tops = ls.map(lg => { const st = standings(lg).slice(0, 3);
+    return `<tr><td class="team"><b>${esc(lg.code)}リーグ</b></td>${st.map(s => `<td>${s.rank}位 ${esc(s.team)} <span class="small">${s.pts}点</span></td>`).join('')}</tr>`; }).join('');
+  return block(nd ? `次の試合（${fmtDate(nd)}〜）` : '次の試合', next.filter(x => x.m.date <= addDays(nd, 2)))
+    + block(ld ? `最近の結果（${fmtDate(ld)}まで）` : '最近の結果', last.filter(x => x.m.date >= addDays(ld, -2)))
+    + `<div class="card"><h2>各リーグの上位</h2><div class="scroll"><table>${tops}</table></div></div>`;
+}
+const addDays = (s, n) => { if (!s) return s; const d = new Date(s + 'T00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+function group(list, showLeague){
+  let html = '', day = null, venue = null;
+  for (const {m, lg} of list){
+    if (m.date !== day){ day = m.date; venue = null; html += `<div class="day">${fmtDate(day)}</div>`; }
+    if (m.venue !== venue){ venue = m.venue; if (venue) html += `<div class="venue">◇ ${esc(venue)}</div>`; }
+    html += matchRow(m, lg, showLeague);
+  }
+  return html;
+}
+
+function viewTable(lg){
+  const rows = standings(lg);
+  return `<div class="card"><h2>${esc(lg.code)}リーグ 順位表</h2><div class="scroll"><table>
+    <tr><th></th><th class="team">チーム</th><th>試合</th><th>勝点</th><th>勝</th><th>分</th><th>負</th><th>得点</th><th>失点</th><th>差</th></tr>
+    ${rows.map(r => `<tr><td class="rank">${r.rank}</td><td class="team">${esc(r.team)}</td><td>${r.p}</td><td class="pts">${r.pts}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${r.gf}</td><td>${r.ga}</td><td>${r.gd > 0 ? '+' : ''}${r.gd}</td></tr>`).join('')}
+  </table></div><div class="small">勝3点・分1点・負0点</div></div>`;
+}
+
+function viewHoshi(lg){
+  const rows = standings(lg).map(r => r.team);
+  const cell = (a, b) => {
+    if (a === b) return '<td class="self"></td>';
+    const ms = lg.matches.filter(m => (m.home === a && m.away === b) || (m.home === b && m.away === a));
+    if (!ms.length) return '<td></td>';
+    return '<td>' + ms.map(m => {
+      if (!played(m)) return `<span class="small">${m.postponed ? '延期' : m.date ? fmtDate(m.date).replace(/（.）/, '') : '未定'}</span>`;
+      const f = m.home === a ? m.hs : m.as_, g = m.home === a ? m.as_ : m.hs;
+      const [mk, c] = f > g ? ['○', 'w'] : f < g ? ['●', 'l'] : ['△', 'd'];
+      return `<span class="mk ${c}">${mk}</span><span class="small">${f}-${g}</span>`;
+    }).join('<br>') + '</td>';
+  };
+  const short = t => t.length > 7 ? t.slice(0, 7) + '…' : t;
+  return `<div class="card"><h2>${esc(lg.code)}リーグ 星取表</h2><div class="scroll"><table class="hoshi">
+    <tr><th class="team"></th>${rows.map(t => `<th title="${esc(t)}">${esc(short(t))}</th>`).join('')}</tr>
+    ${rows.map(a => `<tr><td class="team">${esc(a)}</td>${rows.map(b => cell(a, b)).join('')}</tr>`).join('')}
+  </table></div><div class="small">左のチームから見た結果（○勝 ●負 △分）。数字は日付（未実施）。</div></div>`;
+}
+
+function viewGames(lg){
+  const teams = lg.teams;
+  let list = lg.matches.map(m => ({m, lg}));
+  if (state.team) list = list.filter(x => x.m.home === state.team || x.m.away === state.team);
+  const dated = list.filter(x => x.m.date).sort((a, b) => (a.m.date + a.m.ko).localeCompare(b.m.date + b.m.ko));
+  const undated = list.filter(x => !x.m.date).sort((a, b) => (a.m.rnd || 99) - (b.m.rnd || 99));
+  setTimeout(() => { const s = $('teamSel'); if (s) s.onchange = e => { state.team = e.target.value; render(); }; });
+  return `<div class="card"><div class="filter"><h2 style="margin:0">${esc(lg.code)}リーグ 日程・結果</h2>
+    <select id="teamSel"><option value="">全チーム</option>${teams.map(t => `<option${t === state.team ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></div>
+    ${group(dated, false)}${undated.length ? `<div class="day">日程未定</div>` + undated.map(x => matchRow(x.m, lg, false)).join('') : ''}</div>`;
+}
+
+function viewCards(lg){
+  const P = lg.players || [];
+  const stopNow = P.filter(p => p.stop.length);
+  return `<div class="card"><h2>${esc(lg.code)}リーグ 警告・退場</h2>
+    <div class="small">要項：警告2回で次の1試合、退場で次の1試合 出場停止（退場は規律委員会の決定により追加あり）。</div>
+    <h3>出場停止の対象</h3>${stopNow.length ? `<div class="scroll"><table><tr><th class="team">チーム</th><th>背番号</th>${P.some(p => p.name) ? '<th>氏名</th>' : ''}<th>警告</th><th>退場</th><th>出場停止になった試合</th></tr>
+      ${stopNow.map(p => `<tr><td class="team">${esc(p.team)}</td><td>${esc(p.no)}</td>${P.some(x => x.name) ? `<td>${esc(p.name)}</td>` : ''}<td>${'<span class="ycard"></span>'.repeat(p.yellow)}</td><td>${'<span class="rcard"></span>'.repeat(p.red)}</td><td class="stop">${p.stop.map(fmtDate).join('、')} の次の試合</td></tr>`).join('')}</table></div>` : '<div class="empty">いません</div>'}
+    <h3>警告・退場の記録</h3>${lg.cards.length ? `<div class="scroll"><table><tr><th>日付</th><th class="team">チーム</th><th>背番号</th>${lg.cards.some(c => c.name) ? '<th>氏名</th>' : ''}<th></th><th>理由</th><th>相手</th></tr>
+      ${[...lg.cards].sort((a, b) => b.date.localeCompare(a.date)).map(c => `<tr><td>${fmtDate(c.date)}</td><td class="team">${esc(c.team)}</td><td>${esc(c.no)}</td>${lg.cards.some(x => x.name) ? `<td>${esc(c.name)}</td>` : ''}<td>${c.kind === '警告' ? '<span class="ycard"></span>警告' : '<span class="rcard"></span><b>退場</b>'}</td><td>${esc(c.reason)}</td><td>${esc(c.opp)}</td></tr>`).join('')}</table></div>` : '<div class="empty">ありません</div>'}
+  </div>`;
+}
+
+function render(){
+  renderTop();
+  const lg = cur();
+  $('main').innerHTML = state.view === 'summary' || !lg ? viewSummary()
+    : state.view === 'table' ? viewTable(lg) : state.view === 'hoshi' ? viewHoshi(lg)
+    : state.view === 'games' ? viewGames(lg) : viewCards(lg);
+  writeHash();
+}
+readHash(); render();
+window.addEventListener('hashchange', () => { readHash(); render(); });
+</script>
+</body>
+</html>
